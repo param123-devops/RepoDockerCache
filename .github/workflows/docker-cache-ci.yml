@@ -29,9 +29,9 @@ jobs:
         with:
           context: .
           push: true
-          tags: my-app:latest
-          cache-from: type=registry,ref=param123-devops/repodockercache:buildcache
-          cache-to: type=registry,ref=param123-devops/repodockercache:buildcache,mode=max
+          tags: ghcr.io/${{ github.repository }}:latest
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max
         
             
 
