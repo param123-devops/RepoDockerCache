@@ -25,10 +25,25 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build image layer caching
-        uses: docker/build-push-action@v7
-        with:
-         context: .
-         push: true
-         tags: my-org/my-app:latest
-         cache-from: type=registry,ref=ghcr.io/my-org/my-app:buildcache
-         cache-to: type=registry,ref=ghcr.io/my-org/my-app:buildcache,mode=max
+        uses: docker/build-push-action@v7              
+        env:
+          DOCKER_BUILDKIT: 1
+         run: |
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE_TAG="ghcr.io/${REPO_LOWER}:latest"
+          CACHE_REF="ghcr.io/${REPO_LOWER}:buildcache"
+
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            docker buildx build \
+              --tag "$IMAGE_TAG" \
+              --cache-from "type=registry,ref=$CACHE_REF" \
+              --cache-to "type=registry,ref=$CACHE_REF,mode=max" \
+              --push \
+              .
+          else
+            docker buildx build \
+              --tag "$IMAGE_TAG" \
+              --cache-from "type=registry,ref=$CACHE_REF" \
+              .
+          fi
+
